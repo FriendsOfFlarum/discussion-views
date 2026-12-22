@@ -1,26 +1,14 @@
-// Width of the view-count badge, and the gap kept between it and the title.
+// The view count is positioned out of flow, so the title has to leave room for it.
 @discussion-views-width: 65px;
 @discussion-views-gap: 8px;
 
-// The badge below is taken out of flow and pinned to the right edge of the list
-// item, but nothing reserves the space it occupies. Core only makes that
-// reservation on phones — `.DiscussionListItem-main { padding-right: 48px }`
-// sits inside an `@media @phone` block — so everywhere else a long title runs
-// underneath the count. It is clearest in the search modal, where
-// `.MinimalDiscussionListItem` titles are a single `nowrap` line that
-// ellipsises at the container edge rather than before the badge.
-//
-// `margin-right` is measured from the same edge the badge is anchored to, so
-// the two stay in step without duplicating the ancestor's padding in the
-// arithmetic. `min-width: 0` lets the flex item shrink far enough for the
-// title's own overflow handling to engage.
 .DiscussionListItem-main {
+  // Lets the search modal's single-line titles shrink and ellipsise.
   min-width: 0;
   margin-inline-end: (@discussion-views-width + @discussion-views-gap);
 
   @media @phone {
-    // The phone layout below moves the badge onto its own row, so the title
-    // gets the full width back.
+    // Core already leaves room here on phones.
     margin-inline-end: 0;
   }
 }
@@ -28,7 +16,11 @@
 .item-discussion-views {
   font-size: 14px;
   position: absolute;
-  width: @discussion-views-width;
+  // A minimum, so that a wide count ("123.5K") grows towards the title rather than wrapping.
+  min-width: @discussion-views-width;
+  // Keeps a wide count off the edge of the discussion list pane.
+  padding-inline-end: 4px;
+  white-space: nowrap;
   inset-inline-end: 0;
   color: var(--muted-color);
   text-decoration: none;
@@ -42,7 +34,7 @@
     background: var(--control-bg);
     border-radius: var(--border-radius);
     margin-inline-end: -43px;
-    width: auto;
+    min-width: 0;
   }
 
   .icon {
